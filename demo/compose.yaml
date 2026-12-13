@@ -12,7 +12,7 @@
 # so each just sleeps, on no network, and holds nothing a stop could lose,
 # so it is killed at once rather than waited out.
 x-service: &service
-  image: docker.io/alpine:3.24
+  image: docker.io/alpine:3.25
   command: ["tail", "-f", "/dev/null"]
   network_mode: none
   stop_signal: SIGKILL

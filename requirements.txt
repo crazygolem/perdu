@@ -2,13 +2,13 @@
 # pinned, so that each release builds it the same way.
 click==8.5.1
 Jinja2==3.1.6
-Markdown==3.11.3
+Markdown==3.11.4
 markdown-callouts==0.4.0
 MarkupSafe==3.0.4
 pathspec==1.1.1
 Pygments==2.21.0
-pymdown-extensions==13.1
-PyYAML==6.0.3
+pymdown-extensions==13.1.2
+PyYAML==6.0.4
 tomli==2.5.0
-zensical==0.1.1
-zensical-ui==0.0.42
+zensical==0.1.5
+zensical-ui==0.0.44

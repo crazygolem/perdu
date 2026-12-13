@@ -48,7 +48,7 @@ docker run -d --name perdu-example --network none \
     --label perdu.description='An idle container, labelled for perdu' \
     --label perdu.url=https://example.com/ \
     --label perdu.icon=si:docker \
-    docker.io/alpine:3.24 tail -f /dev/null
+    docker.io/alpine:3.25 tail -f /dev/null
 ```
 
 Reload the page to see its tile, and remove it with `docker rm -f perdu-example`.
