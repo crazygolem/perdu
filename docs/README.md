@@ -15,6 +15,8 @@ Perdu does not handle authentication; it is expected to be deployed behind an au
 
 This manual is for whoever runs perdu: what you need to deploy it, configure it and read what it reports.
 
+The version published on [the website](https://crazygolem.github.io/perdu/) follows the latest release, while each release's tag in the [repository](https://github.com/crazygolem/perdu) keeps the manual as it shipped, in `docs/`.
+
 ## Contents
 
 | Chapter                                     | What it covers                                                                                                                                        |

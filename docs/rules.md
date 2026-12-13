@@ -198,7 +198,6 @@ The examination reads the expression's text, so it errs both ways: a name in a b
 * **A rule's name hides the cookie sent under that bare name**: `cookies["lang"]` always reads perdu's language cookie, never a `lang` cookie another application sets, and a rule does the same for its own name.
   Removing the rule uncovers that cookie: an expression still reading `cookies["<name>"]` then reads it instead of perdu's, silently.
 * **Work isn't a function of input size alone.** The range operator costs whatever value it is given: `1..int(headers["x"])` does a number's worth of work from a six-byte header.
-* **A string can grow without limit**: a `reduce` that doubles its accumulator over such a range grows exponentially.
 * **Regular expressions can't backtrack catastrophically**: expr's are Go's, which run in linear time.
 * **Division is floating point**, so `1/0` is `+Inf` rather than a failure: a rule dividing by something the request supplies gives a strange value instead of none.
 * **Iterating a request attribute doesn't compile**, which is the good case: `map(headers["x"], #)` is refused at startup.
@@ -208,7 +207,7 @@ The examination reads the expression's text, so it errs both ways: a name in a b
 ## The memory budget
 
 Perdu runs each expression with expr's **memory budget set to 100,000**, a tenth of the library's default, and a rule exceeding it fails, giving no value.
-**It is a best-effort limit, not a bound**: the budget doesn't charge everything, so a loop concatenating strings, or a `reduce` doubling its accumulator, is charged almost nothing while it allocates without limit, and **a rule can exhaust perdu's memory well inside the budget**.
+**It is a best-effort limit, not a bound**: the budget doesn't charge everything, so a `map` copying a request attribute into each element is charged almost nothing while it holds every copy, and **a rule can exhaust perdu's memory well inside the budget**.
 The budget catches the careless case, not the determined one.
 An ordinary `split`, `map` and `filter` over a header stays far inside it, because the input cap bounds what it walks.
 
@@ -224,7 +223,7 @@ Each rule is compiled once, at startup, and perdu refuses to start, naming the r
 * doesn't compile — a misspelled map name such as `header` included;
 * writes out a name its map can never hold ([Ways a rule can surprise its author](#ways-a-rule-can-surprise-its-author)), in any branch, even one no request takes;
 * uses `oversized` other than by testing a name in one of its three sets;
-* uses `$env`, the name the expression language gives the whole environment: through it a rule reaches a map or tests `oversized` without naming it, so neither refusal above could hold for it.
+* uses `$env`, the name the expression language gives the whole environment: perdu disables it, and it is treated as an unknown name.
 
 A rule that compiles is never refused for the type of value it returns, even where that type is known at startup: a result of a type the tables above refuse is a failure on each request it happens on, logged then.
 

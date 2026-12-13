@@ -1,26 +1,58 @@
-<div align="center">
-  <img src="media/logo/icon-sba.svg" alt="" width="144" height="64">
-</div>
+<h1 align="center">
+  <img src="media/logo/icon-sba.svg" alt="Perdu" width="144" height="64">
+</h1>
 
-# Perdu
+<p align="center">
+  <strong>
+    Perdu is a self-hosted landing page that discovers services automatically from docker labels, for homelabs and family stacks.
+  </strong>
+</p>
 
-Perdu is a landing page for self-hosted application stacks.
+<p align="center">
+  <a href="demo/README.md">Demo</a>
+  •
+  <a href="https://crazygolem.github.io/perdu/deploy/">Deployment</a>
+  •
+  <a href="https://crazygolem.github.io/perdu/">Manual</a>
+  •
+  <a href="https://github.com/crazygolem/perdu/discussions">Feedback</a>
+</p>
 
-It reads labels from your docker containers, builds a static page per language listing the services they describe, and serves those pages behind your reverse proxy, which tells perdu who is viewing, so that each viewer's page shows the services meant for them.
+<p align="center">
+  Docker image for <i>linux/amd64</i> and <i>linux/arm64</i><br>
+  <code>ghcr.io/crazygolem/perdu</code>
+  <br>
+  <a href="https://github.com/crazygolem/perdu/pkgs/container/perdu">Registry</a>
+  •
+  <a href="CHANGELOG.md">Release Notes</a>
+</p>
 
-![The demo's page, listing a home server's services with their icons and descriptions, split diagonally between its light and dark schemes](media/screenshot.png)
-
-I'd love to hear your feedback if you try perdu; don't hesitate to open a [discussion](https://github.com/crazygolem/perdu/discussions) on GitHub.
-
-* **The manual:** <https://crazygolem.github.io/perdu/> for the latest release, or [`docs/`](docs/README.md) here in the repository under each release's tag.
-* **The docker image:** `ghcr.io/crazygolem/perdu`, for `linux/amd64` and `linux/arm64`.
-* **The demo:** [`demo/`](demo/README.md), a family's home server behind a login that offers three viewers.
-* **The release notes:** [`CHANGELOG.md`](CHANGELOG.md), and each release on the [Releases](https://github.com/crazygolem/perdu/releases) page.
+<p align="center">
+  <img alt="The demo's page, listing a home server's services with their icons and descriptions, split diagonally between its light and dark schemes" src="media/screenshot.png">
+</p>
 
 > [!IMPORTANT]
-> Perdu has had no 1.0 release, and nothing in it is a compatibility promise yet: its flags, labels, expressions, cookie names and log lines may change in any release, including a minor one.
+> Perdu has not reached its 1.0 release, and nothing in it is a compatibility promise yet: its flags, labels, expressions, cookie names and log lines may change in any release, including a minor one.
 
-## Running it
+## Why perdu
+
+Label a container with the services it provides, and perdu automatically updates its pages to reflect your stack; no need to maintain a separate configuration for your list of services.
+
+Perdu is essentially a static site generator reading its dynamic inputs from docker labels, and paired with a mechanism to enable per-viewer frontend customizations: behind an authenticating reverse proxy, the frontend can apply small per-viewer touches, such as hiding services and actions based on the viewer's groups.
+
+Perdu is geared towards homelabs, family stacks and internal team deployments: protecting services or keeping them secret from some users is not in its scope, and the backend sends the whole list of services it discovers to any user able to reach it, including hidden ones.
+
+- **Deployment-tool agnostic**: Works out of the box with compose and the tools built on it (e.g. Portainer stacks, Dockge), and with other container deployment tools (e.g. Podman Quadlets, Ansible) via configurable workload labels (mixing tools that use different labels on the roadmap); reads Docker Engine's API, or Podman's Docker-compatible one.
+- **Multilingual**: Service names and description in any language (operator-provided translations for interface text on the roadmap); automatic detection by default of the user's preferred languages via their system and browser settings, and explicit selection via a language switcher.
+- **Flexible support of icon libraries**: Configurable icon providers via shorthands mapped to their CDN (or any other proxy or resource server), asynchronous fetching and caching by the backend with graceful handling of temporary disruptions; local-only library mounts for private libraries and overrides.
+- **Dark theme support**: Follows the user's system dark/light theme preference (manual switch on the roadmap); recolors monochrome icons to follow the theme in dark/light mode.
+- **Vanilla JS**: The frontend's dynamic features and per-viewer touches are implemented via small, lean and reusable scripts, making use of standard browser APIs (operator-provided asset overrides on the roadmap).
+- **Accessible**: The built-in template targets WCAG 2.2, level AA.
+
+## Trying perdu out
+
+The [**demo**](demo/README.md) (a family's home server behind a mock login that offers three viewers) provides a beginner-friendly docker compose stack to try out perdu with some mock services.
+If you don't use compose, read on to get a feel.
 
 ```sh
 docker pull ghcr.io/crazygolem/perdu:latest
@@ -38,7 +70,7 @@ docker run --rm -p 127.0.0.1:8080:8080 \
         --icons-remote='si:https://cdn.jsdelivr.net/npm/simple-icons@v16/icons/{name}.svg'
 ```
 
-Then open <http://localhost:8080/>, which lists the containers carrying perdu's [labels](docs/labels.md): none until you add some.
+Then open <http://localhost:8080/>, which lists the containers carrying perdu's [labels](https://crazygolem.github.io/perdu/labels/): none until you add some.
 This one runs nothing and carries a service's labels:
 
 ```sh
@@ -54,17 +86,20 @@ docker run -d --name perdu-example --network none \
 Reload the page to see its tile, and remove it with `docker rm -f perdu-example`.
 
 By default, perdu expects to run in a compose stack; the `--workload-labels=''` option makes perdu read its labels from each container individually instead.
-Perdu ships no icon library: the `--icons-remote` option fetches the example's `si:` icon from [Simple Icons](docs/icons.md#simple-icons).
+Perdu ships no icon library: the `--icons-remote` option fetches the example's `si:` icon from [Simple Icons](https://crazygolem.github.io/perdu/icons/#simple-icons).
 
 > [!NOTE]
-> Mounting the socket is root-equivalent on the host, which suits a try but not a deployment: [Deploying perdu](docs/deploy.md) has a compose stack snippet reaching the docker API through a socket proxy, and describes what the reverse proxy in front of perdu must do.
+> Mounting the socket is root-equivalent on the host, which suits a try but not a deployment: [Deploying perdu](https://crazygolem.github.io/perdu/deploy/) has a compose stack snippet reaching the docker API through a socket proxy, and describes what the reverse proxy in front of perdu must do.
 
 ## This repository
 
-Perdu's sources aren't public yet: they will be with perdu's 1.0 release, likely under a copyleft licence.
+I'd love to hear your feedback, whether you're trying perdu out or running it; don't hesitate to open a [discussion](https://github.com/crazygolem/perdu/discussions) in this repository.
 
-This repository holds what its releases publish, the manual, the demo, the release notes and the licences, and is updated automatically.
+Perdu's sources aren't public yet: they will be released when perdu reaches the 1.0 milestone, likely under a copyleft licence.
+Until then, this repository holds what its releases publish, the manual, the demo, the release notes and the licences, and is updated automatically.
 Changes made here don't survive the next update.
+
+Each release's tag keeps its manual, in `docs/`, as it shipped, while the [site](https://crazygolem.github.io/perdu/) follows the latest release.
 
 ## Licences
 

@@ -8,7 +8,7 @@ and its icon's are in /licenses/perdu.txt and /licenses/icon.txt in the image,
 and in LICENSE and media/logo/LICENSE in perdu's public repository.
 
 ------------------------------------------------------------------------
-Go go1.27.4
+Go go1.27.5
 
 Copyright 2009 The Go Authors.
 
@@ -1076,7 +1076,7 @@ github.com/docker/go-units v0.5.0
    limitations under the License.
 
 ------------------------------------------------------------------------
-github.com/expr-lang/expr v1.17.8
+github.com/expr-lang/expr v1.18.2
 
 MIT License
 
@@ -4343,7 +4343,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ------------------------------------------------------------------------
-golang.org/x/net v0.62.0
+golang.org/x/net v0.64.0
 
 Copyright 2009 The Go Authors.
 
