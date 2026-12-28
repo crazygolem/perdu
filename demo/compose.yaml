@@ -26,9 +26,12 @@ services:
       - --default-locale=en
       # The locales the labels below name, fr and de, and the default one.
       - --locales=~labels,en
-      # The viewer's groups and name, from the headers the front end sets.
+      # The viewer's groups, name and picture, from the headers the front
+      # end sets. Alex alone has a picture: the others' header is empty, so
+      # their user menu's button shows a glyph instead.
       - '--audience-expr=headers["remote-groups"] | split(",")'
       - '--data=name=headers["remote-name"]'
+      - '--data=avatar=headers["remote-avatar"]'
       # The icon libraries the labels name: perdu ships none, so each is a
       # remote. di: is dashboard-icons, whose names pick the format, and
       # fa: is Font Awesome Free, whose names are a style and an icon
@@ -68,6 +71,7 @@ services:
     volumes:
       - ./frontend/Caddyfile:/etc/caddy/Caddyfile:ro
       - ./frontend/login.html:/srv/login.html:ro
+      - ./frontend/avatars:/srv/avatars:ro
     depends_on:
       - perdu
     restart: unless-stopped
@@ -223,9 +227,9 @@ services:
       perdu-demo.category: "Tools"
       perdu-demo.audience: "users"
 
-  # The login service, for administrators, with two actions in Tools, a
-  # section it isn't in, so that each is a tile of its own there, shown to
-  # those its own audience names. Log out links to the front end's /logout.
+  # The login service, for administrators, with two actions in the user
+  # menu, ~user, each shown to those its own audience names. Log out links
+  # to the front end's /logout.
   authentik:
     <<: *service
     labels:
@@ -241,14 +245,17 @@ services:
       perdu-demo.actions.password.name.fr: "Changer de mot de passe"
       perdu-demo.actions.password.url: "https://auth.home.example/if/user/#/settings"
       perdu-demo.actions.password.icon: "fa:solid-key"
-      perdu-demo.actions.password.category: "Tools"
+      perdu-demo.actions.password.category: "~user"
       perdu-demo.actions.password.audience: "users"
-      perdu-demo.actions.logout.name.en: "Log out"
-      perdu-demo.actions.logout.name.fr: "Se déconnecter"
-      perdu-demo.actions.logout.url: "/logout"
-      perdu-demo.actions.logout.icon: "fa:solid-right-from-bracket"
-      perdu-demo.actions.logout.category: "Tools"
+      perdu-demo.actions.zz-logout.name.en: "Log out"
+      perdu-demo.actions.zz-logout.name.fr: "Se déconnecter"
+      perdu-demo.actions.zz-logout.url: "/logout"
+      perdu-demo.actions.zz-logout.icon: "fa:solid-right-from-bracket"
+      perdu-demo.actions.zz-logout.category: "~user"
 
+  # The dashboards, for administrators, with one for every user, the
+  # house's energy use, in Home, a section Grafana isn't in, so that it is a
+  # tile of its own there, shown to those its own audience names.
   grafana:
     <<: *service
     labels:
@@ -260,6 +267,12 @@ services:
       perdu-demo.icon: "di:grafana"
       perdu-demo.category: "~admin"
       perdu-demo.audience: "admins"
+      perdu-demo.actions.energy.name.en: "Energy use"
+      perdu-demo.actions.energy.name.fr: "Consommation d'énergie"
+      perdu-demo.actions.energy.url: "https://grafana.home.example/d/energy"
+      perdu-demo.actions.energy.icon: "fa:solid-plug-circle-bolt"
+      perdu-demo.actions.energy.category: "Home"
+      perdu-demo.actions.energy.audience: "users"
 
   uptime-kuma:
     <<: *service

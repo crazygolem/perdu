@@ -4,7 +4,7 @@ Perdu builds its pages once, the same for every viewer.
 
 Whatever differs between viewers reaches a page another way: on each page request, perdu runs expressions you write over the request's headers, and sets their results as cookies beside the page, which the page's scripts read before they show anything.
 
-The built-in template uses two such values: the viewer's groups, to hide the tiles not meant for them, and their name, to greet them.
+The built-in template uses three such values: the viewer's groups, to hide the tiles not meant for them, their name, to greet them, and their picture, for the user menu.
 
 ## Rules
 
@@ -157,6 +157,25 @@ The page greets the viewer by name — "Welcome, Ada!" — from the value named 
 Without such a rule, or while it gives no value or an empty one, the page shows no greeting at all, rather than a greeting with a hole in it.
 The value is written into the page as text, so it can never inject markup.
 
+## The avatar
+
+The user menu's button shows the viewer's picture from the value named **`avatar`** ([The template](template.md#the-user-menu)), such as the address of one your identity provider forwards:
+
+```
+--data 'avatar=headers["remote-avatar"]'
+```
+
+The value has to be an absolute `http` or `https` URL naming a host, or a root-relative path: `/` followed by anything but a second `/`, with no backslash.
+
+Without an `avatar` rule, or when it gives no value, an empty or an invalid one, or when the picture fails to load, the button shows the *user* icon instead.
+
+The page's script sets the value through the DOM, as the `src` attribute of an `<img>` element, so markup can't be injected, and an image runs no script.
+
+> [!WARNING]
+> **With an `avatar` rule, whoever can write perdu's cookies decides which picture the viewer's browser loads, and from which server**: any application on perdu's host name, or on another host name of the same domain ([Deploying perdu](deploy.md#sharing-a-host-name-with-other-applications)).
+> That server can learn the viewer's IP address, their browser and the time of each visit, though not the dashboard's URL as the page disables the referrer for the picture's element; perdu's backend never contacts it.
+> The request carries perdu's cookies only when the avatar is fetched from perdu's own host, as for any other request to that host.
+
 ## The input cap
 
 **Every request attribute an expression can read is capped at 8 KiB**: each header's value, after its repeats are joined, each query parameter, and each cookie, after perdu decodes its own.
@@ -245,3 +264,4 @@ Redirecting a user through `/set-lang/<locale>` once, from your identity provide
 * To see what your rules give for a request without a browser, send perdu the headers your proxy would set, and mark the request as a navigation: `curl -si -H 'Sec-Fetch-Mode: navigate' -H 'Remote-Groups: admins' http://localhost:8080/l/en/ | grep -i '^set-cookie'`.
   Each `Set-Cookie` holds a rule's value, percent-encoded after its environment identity and a `!`, and a value ending in `!!` is no value: readable enough to check, not a format to parse.
 * In the browser's console, the page warns when a value it reads carries another [environment identity](#the-environment-identity) than the page's own: rare, but the cause of tiles hidden for no visible reason when it happens, as when the browser shows a page from its cache after the labels changed, drops a cookie for its size ([The output limit](#the-output-limit)), or holds a cookie another application or perdu instance wrote under perdu's names ([Deploying perdu](deploy.md#sharing-a-host-name-with-other-applications)).
+* Other page scripts may warn when they receive malformed values, such as for `avatar` when its value doesn't have an allowed form.

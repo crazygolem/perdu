@@ -2,6 +2,20 @@
 
 Perdu's release notes, newest first: for each version, what changed for whoever runs perdu, and what to do when upgrading.
 
+## 0.3.0 — 2026-12-28
+
+* **Added a dynamic user menu**, with entries generated from actions placed at the new [`~user`](https://github.com/crazygolem/perdu/blob/v0.3.0/docs/labels.md#category) placement ([The user menu](https://github.com/crazygolem/perdu/blob/v0.3.0/docs/template.md#the-user-menu)).
+  Its button can optionally show the viewer's avatar, set via an `avatar` rule ([The avatar](https://github.com/crazygolem/perdu/blob/v0.3.0/docs/rules.md#the-avatar)).
+* **Made the page's title configurable**, replacing its default heading as well, and configured via a new mechanism that allows passing named values to the template.
+  The built-in template reads the `title` template parameter, set via the [`--template-param`](https://github.com/crazygolem/perdu/blob/v0.3.0/docs/flags.md#--template-param) flag ([Template parameters](https://github.com/crazygolem/perdu/blob/v0.3.0/docs/template.md#template-parameters)).
+* **Various layout and UI changes**, among others:
+  * Moved the language switcher to a row above the heading, fixing an issue where the inline switcher could take different forms for different languages at a given width.
+  * The service initials plate now prefers capitalized words: "Photos for Grandma" now gives "PG" instead of "PF".
+    Only names of three or more words whose words mix lowercase and uppercase first letters change.
+* **Updated log lines**: besides new log lines, some have had their contents, including name and attributes, changed.
+  * `listed locale has no page`, logged once per locale, is now `listed locales have no page`, logged once per build with every such locale under `locales` instead of one under `locale`.
+  * `placement not picked` no longer carries a `reason`.
+
 ## 0.2.1 — 2026-12-13
 
 * **Rules that build strings now count them against the memory budget**: expr 1.18 counts a string as it builds it.

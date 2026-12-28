@@ -31,6 +31,23 @@
   <img alt="The demo's page, listing a home server's services with their icons and descriptions, split diagonally between its light and dark schemes" src="media/screenshot.png">
 </p>
 
+<details>
+  <summary>Gallery: more screenshots showcasing perdu</summary>
+  <p align="center">
+    <img alt="The user menu open, listing 'Change password' and 'Log out' actions" src="media/screenshot-menu.png" width="720"><br>
+    <em>The user menu, where services can place actions typically relevant to users for managing their account and settings.
+    The menu is only shown when it contains entries visible to the user.</em>
+  </p>
+  <p align="center">
+    <img alt="The language switcher's dropdown open, listing six languages" src="media/screenshot-locales.png" width="720"><br>
+    <em>The language switcher in its dropdown form, accommodating a large number of languages.</em>
+  </p>
+  <p align="center">
+    <img alt="The demo's page on a phone, in the dark scheme" src="media/screenshot-phone.png" width="390"><br>
+    <em>The adaptive layout accommodates smaller screens.</em>
+  </p>
+</details>
+
 > [!IMPORTANT]
 > Perdu has not reached its 1.0 release, and nothing in it is a compatibility promise yet: its flags, labels, expressions, cookie names and log lines may change in any release, including a minor one.
 

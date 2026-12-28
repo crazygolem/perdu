@@ -140,26 +140,23 @@ Unlike `audience`, a category value takes any character but a comma.
 In this release the named sections are grouped by exact matching (`Media` and `media` are two sections) and follow one another in the code-point order of their category values, the same on every page; that order is kept only while sections show no heading, so don't build on it.
 A category can't take a locale: `<prefix>.category.fr` sets its entity aside with a `WARN`.
 
+A **service** whose category is left **empty or unset** is placed at `~default` (see below), as if it had declared it.
+For an **action**, an empty or unset category makes it take **its parent service's**.
+
 **A value starting with `~` names a placement** rather than a section: a place the page's template defines.
-The built-in template defines two:
 
-* **`~default`**, the uncategorized section, which comes **first**, before the named sections.
-  A stack that sets no `category` at all shows one section holding everything; as you name categories, the still-uncategorized tiles stay above them.
-  A **service** whose category is left **empty or unset** is placed at `~default`, as if it had declared it.
-  For an **action**, an empty or unset category makes it take **its parent service's**.
-* **`~admin`**, the administration section, which comes **last**.
-  It is a place for what most viewers use least, and **it places without restricting**: `audience` defines who sees a tile there, as anywhere else.
-  To show an administration service to administrators only, pair the two:
-
-  ```
-  perdu.category=~admin
-  perdu.audience=admins
-  ```
-
-  An action placed there under a service placed elsewhere is a tile of its own in it.
+Only `~default` gets special treatment from perdu before reaching the template; all placements then get handled by the template, which is free to pick or leave out any, including `~default`; the built-in template picks `~default`, `~admin` and `~user` ([The template](template.md#sections)).
 
 Placements compose with sections: `category=~default,Media` puts a tile in both.
-Any other placement, a mistyped one such as `~admni` included, shows nowhere in the built-in template, and every build logs an `INFO` line naming the placement and the entities placed there.
+Any other placement, including a mistyped one such as `~admni`, shows nowhere in the built-in template, and every build logs an `INFO` line naming the placement and the entities placed there.
+
+**Placements don't restrict**: `audience` defines who sees a tile in a placement, like for any category.
+To show an administration service to administrators only, pair the two:
+
+```
+perdu.category=~admin
+perdu.audience=admins
+```
 
 ### `audience`
 

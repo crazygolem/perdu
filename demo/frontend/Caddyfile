@@ -1,19 +1,20 @@
 # The demo's front end, standing in for a login: where a real deployment's
 # proxy signs a viewer in with an identity provider and tells perdu their
-# groups and name, this one lets them pick one of three logins on /login,
-# remembers it in a cookie of its own, and turns it into the identity
-# headers perdu reads, Remote-Groups and Remote-Name. /logout forgets it,
-# and a request with no login is sent to /login.
+# groups, name and picture, this one lets them pick one of three logins on
+# /login, remembers it in a cookie of its own, and turns it into the
+# identity headers perdu reads, Remote-Groups, Remote-Name and
+# Remote-Avatar. /logout forgets it, and a request with no login is sent to
+# /login. It also serves Alex's picture, under /avatars/.
 {
 	admin off
 }
 
 :80 {
-	# Each login's groups and name, by the cookie.
-	map {cookie.demo_login} {demo_groups} {demo_name} {
-		guest guest ""
-		user users Sam
-		admin users,admins Alex
+	# Each login's groups, name and picture, by the cookie.
+	map {cookie.demo_login} {demo_groups} {demo_name} {demo_avatar} {
+		guest guest "" ""
+		user users Sam ""
+		admin users,admins Alex /avatars/alex.svg
 	}
 
 	handle /login {
@@ -31,6 +32,11 @@
 		redir * / 303
 	}
 
+	handle /avatars/* {
+		root * /srv
+		file_server
+	}
+
 	handle /logout {
 		header Set-Cookie "demo_login=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax"
 		redir * /login 303
@@ -45,6 +51,7 @@
 		reverse_proxy perdu:8080 {
 			header_up Remote-Groups {demo_groups}
 			header_up Remote-Name {demo_name}
+			header_up Remote-Avatar {demo_avatar}
 		}
 	}
 }

@@ -15,10 +15,10 @@ Run `perdu -h` for a summary.
 Pull the image from GitHub's container registry:
 
 ```sh
-docker pull ghcr.io/crazygolem/perdu:0.2
+docker pull ghcr.io/crazygolem/perdu:0.3
 ```
 
-Each release's image is tagged with its version, such as `0.2.0`; a final release's also moves its minor line's tag, `0.2`, and `latest`, which a pre-release never moves.
+Each release's image is tagged with its version, such as `0.3.0`; a final release's also moves its minor line's tag, `0.3`, and `latest`, which a pre-release never moves.
 Until perdu's 1.0, a minor release may break your setup: follow a minor line's tag, and read the release notes before moving to the next.
 The image is built for `linux/amd64` and `linux/arm64`.
 
@@ -32,7 +32,7 @@ The following snippet shows a stack where perdu reaches the docker API through a
 ```yaml
 services:
   perdu:
-    image: ghcr.io/crazygolem/perdu:0.2
+    image: ghcr.io/crazygolem/perdu:0.3
     command:
       - --default-locale=en
       - '--audience-expr=headers["remote-groups"] | split(",")'
@@ -237,7 +237,7 @@ For example:
 Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:
 ```
 
-Additionally, add to `img-src` the hosts of any icon your labels provide as an `http(s)` URL ([Icons](icons.md)).
+Additionally, add to `img-src` the hosts of any icon your labels provide as an `http(s)` URL ([Icons](icons.md)), and of the pictures your `avatar` rule outputs ([Per-viewer data](rules.md#the-avatar)).
 
 > [!NOTE]
 > **The stricter forms cannot be used**: as detailed below, a hash can't be used for all of perdu's scripts, and perdu doesn't generate pages per-request so nonces cannot be injected.
@@ -247,9 +247,9 @@ Additionally, add to `img-src` the hosts of any icon your labels provide as an `
 Each of the following costs its own part of the page when a policy refuses it ([The template](template.md#under-a-content-security-policy)):
 
 * **Inline scripts** carry everything the page does with per-viewer data, and its presentational touches.
-  Without them, the page is the one a browser with JavaScript disabled shows, with nothing customized for the viewer.
+  Without them, the page is shown with nothing customized for the viewer, as with JavaScript disabled in the browser.
 * **Inline styles** carry the page's structural rules: some the scripts pair with, and others standing on their own.
-  Without them, filtering fails open, parts of the page show where they aren't meant to, and some elements aren't drawn as intended: a failed icon shows what the browser draws for one, the language dropdown opens in its default place, a plate's letters follow a viewer's text-spacing override, and links under forced colours show in the text colour in Firefox.
+  Without them, filtering fails open, parts of the page show where they aren't meant to, and some elements aren't drawn as intended: an icon that fails to load shows what the browser draws for one, the dropdowns open in their default place, a plate's letters follow a viewer's text-spacing override, and links under forced colours show in the text colour in Firefox.
 * **`data:` images** carry the fallback icons, which are missing without them.
 
 Allowing inline scripts cannot be substituted with allowing them by their hash: one of the scripts carries the page's [environment identity](rules.md#the-environment-identity), which can change with any build.
@@ -261,7 +261,7 @@ That protection matters on a page that writes attacker-controlled input into its
 * A page is built before any request reaches it, and every viewer receives the same page (for a given language): nothing from a request, whether its path, its query string or its headers, is written into it.
 * What a page holds comes from your labels, and perdu escapes each value where it renders it, whoever wrote the label, an image's own labels included.
   Text stays text, and a [`url`](labels.md#url) keeps the escaping that turns `javascript:` (and every other scheme perdu doesn't accept) into an inert link.
-* Per-viewer data, which your expressions read from your proxy's headers, reaches the page only in cookies, and the page's scripts write it into the page as text, never as markup.
+* Per-viewer data, which your expressions read from your proxy's headers, reaches the page only in cookies, and the page's scripts write it into the page as text or as a picture's address, never as markup.
 
 Allowing `data:` images opens nothing either: browsers run no script in an image (including for SVG images), and perdu shows every service's and action's icon as an image ([Icons](icons.md#safety)).
 The rest of the policy still holds: under `default-src 'self'` the page loads no script, stylesheet, font or frame from another origin and no script on it can fetch from one, and `img-src` keeps its images to perdu's host, `data:` and the hosts you add.

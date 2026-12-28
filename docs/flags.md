@@ -42,7 +42,7 @@ That lets a variable an image or a shared `env_file` sets be overridden for one 
 A variable **set but empty** gives the flag its empty value, just as the flag given empty would, rather than leaving the flag unset: `PERDU_WORKLOAD_LABELS=` is the empty list of workload labels.
 Conversely, a flag given empty on the command line undoes its variable where the empty value means unset: `--icons-dir=` turns off an icons directory `PERDU_ICONS_DIR` names.
 
-A `PERDU_` variable no flag reads — `PERDU_DATA` and `PERDU_ICONS_REMOTE` among them — is ignored, and one `WARN` at startup names every such variable, so that a mistyped name doesn't go unnoticed.
+A `PERDU_` variable no flag reads is ignored (including one named after a repeatable flag, such as `PERDU_DATA`), and one `WARN` at startup names every such variable, so that a mistyped name doesn't go unnoticed.
 The prefix is always `PERDU_`, unaffected by `--namespace`.
 
 Where perdu refuses a combination of two flags, it refuses it whichever of the two came from the command line and whichever from a variable.
@@ -51,6 +51,54 @@ Docker's own `DOCKER_*` variables set the connection to the docker API ([Deployi
 Those variables don't have a corresponding flag; they can only be set through the environment.
 
 ## Reference
+
+### Serving
+
+#### `--listen`
+
+The addresses perdu listens on.
+
+* Variable: `PERDU_LISTEN`
+* Default: `:8080`
+* Value: a list of addresses, each a host and a port joined by a colon: `:8080`, `127.0.0.1:8080`, `[::1]:8080`, `perdu.internal:8080`.
+  An empty host listens on every address of both IPv4 and IPv6, `0.0.0.0` on every IPv4 address only, and `[::]` on every IPv6 address only.
+  A host name is resolved at startup, and perdu listens on every address it resolves to.
+  An address given twice, in any spelling or through a name, is listened on once.
+* Refused: the empty value; an entry that isn't a host and a port; a port that is neither a number nor a known service name, such as `http`.
+  An address the system refuses to listen on, a name that doesn't resolve, and a lookup taking more than 5 seconds each stop perdu at startup.
+
+#### `--base-path`
+
+The path perdu is served under, when it shares its host name with other applications ([Deploying perdu](deploy.md#paths)): under `--base-path=/dashboard`, the pages are at `/dashboard/l/en/` and so on, and perdu's cookies are scoped to `/dashboard`.
+Your proxy forwards the full path, base path included.
+
+* Variable: `PERDU_BASE_PATH`
+* Default: `/`, the root.
+* Value: a path, its leading and trailing slashes optional: `dashboard`, `/dashboard`, `dashboard/` and `/dashboard/` are one base path, and `/` is the root.
+  Each segment must match `[a-zA-Z0-9._~-]+`.
+* Refused: the empty value (the root is written `/`); a segment that is `.` or `..`, or holds any other character; an empty segment, as in `/a//b`, `//dashboard` or `dashboard//`.
+
+#### `--trusted-proxies`
+
+The proxies whose `X-Forwarded-For` perdu believes when it logs a request's client address.
+Perdu reads the client address for nothing but its log lines.
+Every address an entry covers can choose the address logged for its own requests: list your proxy's own rather than its network's range ([Deploying perdu](deploy.md#the-clients-address)).
+
+* Variable: `PERDU_TRUSTED_PROXIES`
+* Default: none: every line names the address that connected to perdu.
+* Value: a list whose entries are each an address (`10.0.0.2`), a CIDR range (`10.0.0.0/24`, `fd00::/8`), or a range of two addresses of one family joined by `-` (`10.0.0.2-10.0.0.9`).
+  Entries may repeat or overlap.
+  An IPv4-mapped IPv6 address (an IPv4 address written as an IPv6 one) is the IPv4 address, and an IPv6 range written that way, `::ffff:10.0.0.0/104`, the IPv4 range it covers; any other IPv6 range holds IPv6 addresses only, so even `::/0` trusts no IPv4 proxy.
+* Empty value: the empty list.
+* Refused: an entry that is in none of the three forms; an entry that carries a zone, such as `fe80::1%eth0` (a zone names a link only from the side of whoever wrote it); a range whose first address is above its last, or whose ends are of different families; a range written with IPv4 addresses in IPv6 form shorter than `/96`, which would span both families.
+
+#### `--cookie-secure`
+
+Whether perdu's cookies carry the `Secure` attribute, which keeps a browser from sending them over plain HTTP.
+
+* Variable: `PERDU_COOKIE_SECURE`
+* Default: `auto`
+* Value: `auto`, which marks a response's cookies `Secure` when its request's `X-Forwarded-Proto` says the viewer reached your proxy over HTTPS ([Deploying perdu](deploy.md#the-clients-scheme)); `true`, which always marks them; or `false`, which never does, and is almost always a mistake in production.
 
 ### What perdu reads from docker
 
@@ -141,60 +189,10 @@ Where a library's icons are fetched from: the URLs holding an icon's name, an op
   * a URL: no host; a placeholder outside its path and its query; a brace that opens or closes no placeholder; a placeholder naming no group of the pattern, or, with no pattern, any but `{name}`; a `{format}` without a format list; a second list; a format outside the [accepted ones](icons.md#the-forms-an-icon-takes), or listed twice;
   * a modifier: a status other than a `4xx` but `404`, `408` and `429`; no status, as in `retry:`; an empty element, as in `retry:403,,405`, or in `retry:403, 405`, whose space ends the modifier after its comma; an outcome given twice for one URL, as in `retry:403 retry:405`; a status given twice for one URL, in one list or under both outcomes.
 
-### Serving
-
-#### `--listen`
-
-The addresses perdu listens on.
-
-* Variable: `PERDU_LISTEN`
-* Default: `:8080`
-* Value: a list of addresses, each a host and a port joined by a colon: `:8080`, `127.0.0.1:8080`, `[::1]:8080`, `perdu.internal:8080`.
-  An empty host listens on every address of both IPv4 and IPv6, `0.0.0.0` on every IPv4 address only, and `[::]` on every IPv6 address only.
-  A host name is resolved at startup, and perdu listens on every address it resolves to.
-  An address given twice, in any spelling or through a name, is listened on once.
-* Refused: the empty value; an entry that isn't a host and a port; a port that is neither a number nor a known service name, such as `http`.
-  An address the system refuses to listen on, a name that doesn't resolve, and a lookup taking more than 5 seconds each stop perdu at startup.
-
-#### `--base-path`
-
-The path perdu is served under, when it shares its host name with other applications ([Deploying perdu](deploy.md#paths)): under `--base-path=/dashboard`, the pages are at `/dashboard/l/en/` and so on, and perdu's cookies are scoped to `/dashboard`.
-Your proxy forwards the full path, base path included.
-
-* Variable: `PERDU_BASE_PATH`
-* Default: `/`, the root.
-* Value: a path, its leading and trailing slashes optional: `dashboard`, `/dashboard`, `dashboard/` and `/dashboard/` are one base path, and `/` is the root.
-  Each segment must match `[a-zA-Z0-9._~-]+`.
-* Refused: the empty value (the root is written `/`); a segment that is `.` or `..`, or holds any other character; an empty segment, as in `/a//b`, `//dashboard` or `dashboard//`.
-
-#### `--trusted-proxies`
-
-The proxies whose `X-Forwarded-For` perdu believes when it logs a request's client address.
-Perdu reads the client address for nothing but its log lines.
-Every address an entry covers can choose the address logged for its own requests: list your proxy's own rather than its network's range ([Deploying perdu](deploy.md#the-clients-address)).
-
-* Variable: `PERDU_TRUSTED_PROXIES`
-* Default: none: every line names the address that connected to perdu.
-* Value: a list whose entries are each an address (`10.0.0.2`), a CIDR range (`10.0.0.0/24`, `fd00::/8`), or a range of two addresses of one family joined by `-` (`10.0.0.2-10.0.0.9`).
-  Entries may repeat or overlap.
-  An IPv4-mapped IPv6 address (an IPv4 address written as an IPv6 one) is the IPv4 address, and an IPv6 range written that way, `::ffff:10.0.0.0/104`, the IPv4 range it covers; any other IPv6 range holds IPv6 addresses only, so even `::/0` trusts no IPv4 proxy.
-* Empty value: the empty list.
-* Refused: an entry that is in none of the three forms; an entry that carries a zone, such as `fe80::1%eth0` (a zone names a link only from the side of whoever wrote it); a range whose first address is above its last, or whose ends are of different families; a range written with IPv4 addresses in IPv6 form shorter than `/96`, which would span both families.
-
-#### `--cookie-secure`
-
-Whether perdu's cookies carry the `Secure` attribute, which keeps a browser from sending them over plain HTTP.
-
-* Variable: `PERDU_COOKIE_SECURE`
-* Default: `auto`
-* Value: `auto`, which marks a response's cookies `Secure` when its request's `X-Forwarded-Proto` says the viewer reached your proxy over HTTPS ([Deploying perdu](deploy.md#the-clients-scheme)); `true`, which always marks them; or `false`, which never does, and is almost always a mistake in production.
-
-### Per-viewer data
-
 #### `--data`
 
 A value perdu computes on each page request from an expression, and hands to the page's scripts as a cookie.
-The built-in template uses one, `name`, to greet the viewer ([Per-viewer data](rules.md#the-greeting)).
+The built-in template uses two, [`name`](rules.md#the-greeting), to greet the viewer, and [`avatar`](rules.md#the-avatar), the viewer's picture.
 
 * Variable: none.
 * Repeatable: once per name.
@@ -213,6 +211,18 @@ It works as a `--data` rule named `audience` whose result perdu additionally che
 * Value: an expression giving a string of comma-separated groups, a list of strings, or `nil`.
 * Empty value: unset.
 * Refused: an expression that doesn't compile, or names a request attribute that can never be there; any expression, if a `--data` rule named `audience` is given.
+
+#### `--template-param`
+
+A setting the page's template reads by its name, the same on every page.
+The built-in template reads one, `title`, the dashboard's title ([The template](template.md#template-parameters)).
+
+* Variable: none.
+* Repeatable: once per name.
+* Default: none.
+* Value: `<name>=<value>`, one argument split at its first `=`: `--template-param 'title=Home Lab'`.
+  The name must match `[a-zA-Z0-9_-]+`, and the value may be empty.
+* Refused: an argument without `=`, an empty name, or one outside that set; a name given twice; a value that isn't valid UTF-8.
 
 ### Logging
 

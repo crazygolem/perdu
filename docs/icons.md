@@ -291,6 +291,7 @@ A source that doesn't answer for a while — your icons directory, or a remote's
 ## How the page draws icons
 
 **A service without an icon**, or whose icon doesn't resolve, shows a plate holding its initials, up to two letters taken from its name as the page shows it — "Media Server" gives "MS", `home-assistant` "HA".
+The initials are taken in priority from capitalized words (a letter of a script without case counts as a capital): "Photos for Grandma" gives "PG", where "Photos for grandma" gives "PF".
 Each service has one of five colours and one of six shapes, kept for as long as the labels identifying it stay the same ([Labels](labels.md#service-identity)), so two services sharing a name are usually told apart.
 **An action without an icon** shows the default action icon ([The template](template.md#icons)).
 **An icon the viewer's browser can't load**, e.g. because its host doesn't answer, shows the plate or the default action icon in its place.

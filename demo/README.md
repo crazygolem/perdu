@@ -30,14 +30,14 @@ A stack of your own writes `perdu.name` where `compose.yaml` writes `perdu-demo.
 
 ## Logging in
 
-The front end stands in for a login: a real deployment's proxy signs viewers in with an identity provider and tells perdu their groups and their name, in headers that `--audience-expr` and `--data` read.
+The front end stands in for a login: a real deployment's proxy signs viewers in with an identity provider and tells perdu their groups, their name and their picture, in headers that `--audience-expr` and `--data` read.
 Here, the login page offers three viewers, and the front end sets the headers for the one picked:
 
 | Login | Groups         | Sees                                                           |
 | ----- | -------------- | -------------------------------------------------------------- |
 | Guest | `guest`        | the media, and Log out                                         |
 | Sam   | `users`        | everything but Forgejo and the administration section, greeted |
-| Alex  | `users,admins` | everything, greeted                                            |
+| Alex  | `users,admins` | everything, greeted, with a picture                            |
 
 Log out goes back to the login page.
 
@@ -50,7 +50,9 @@ Log out goes back to the login page.
   Without an icon, the tile shows a plate with its initials.
   The tile is declared on Immich's container, beside Immich's own labels.
 * **The actions** of Nextcloud, Paperless-ngx and BookStack are listed in their tiles.
-  authentik's actions, Change password and Log out, are placed in a section authentik isn't in, so each gets a tile of its own there, with authentik's name as its second line, and is shown to the viewers its own `audience` names: Change password to users, Log out to everyone.
+  Grafana's Energy use is placed in Home, a section Grafana isn't in, so it gets a tile of its own there, with Grafana's name as its second line, and is shown to the viewers its own `audience` names, users, though Grafana is for administrators.
+* **The user menu**, the round button after the language switcher, holds authentik's actions, Change password and Log out, placed at `~user`, each shown to the viewers its own `audience` names: Change password to users, Log out to everyone.
+  Alex's button shows the picture the front end sends, and the others' a glyph.
 * **The administration section** comes last, shown to Alex alone.
   So is Forgejo, though it stays among the tools: a section places a tile, and its `audience` alone says who sees it.
 * **The icons** come from dashboard-icons and Font Awesome Free, which perdu fetches and serves itself, through the two `--icons-remote` flags in `compose.yaml`, but for Navidrome's and BookStack's, given as URLs of selfh.st's icons, which the viewer's browser fetches.
